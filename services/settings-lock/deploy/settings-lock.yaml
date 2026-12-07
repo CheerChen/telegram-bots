@@ -1,0 +1,18 @@
+# Example lock. The real one lives in the media server's stack directory on
+# the Pi (settings-lock.yaml next to compose.yaml) and lists only the fields
+# that differ from the server's defaults: see README "Building a lock".
+flavor: emby                 # emby | jellyfin
+url: http://localhost:8096   # the sidecar shares the server's network namespace
+mode: dry-run                # dry-run: report only; enforce: write back
+interval: 1h
+report:
+  url: http://192.168.0.110:8089/api/v1/events   # opsbot; empty disables
+  source: emby-settings-lock
+system:                      # /System/Configuration fields
+  EnableUPnP: false
+  EnableAutoUpdate: false
+users:                       # user name -> Policy fields
+  <user>:
+    EnableLiveTvAccess: false
+tasks:                       # scheduled task Key -> Triggers ([] = disabled)
+  DownloadSubtitles: []

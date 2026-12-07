@@ -34,3 +34,17 @@ jobs:
           cache-dependency-path: services/opsbot/go.sum
       - run: go vet ./...
       - run: go test ./...
+
+  settings-lock:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/settings-lock
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/settings-lock/go.mod
+          cache-dependency-path: services/settings-lock/go.sum
+      - run: go vet ./...
+      - run: go test ./...
