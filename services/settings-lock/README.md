@@ -39,8 +39,9 @@ change them in the lock file.
 
 ## Events
 
-Source `<flavor>-settings-lock`, fingerprint `<source>:<event_id>`. Every
-pass sends `firing` or `resolved` for each event id.
+Source `<flavor>-settings-lock`, fingerprint `<source>:<event_id>`. A firing
+condition is sent on every pass; `resolved` is sent once per event id when
+the sidecar starts, then only when a condition clears.
 
 | event_id | severity | firing when |
 |---|---|---|

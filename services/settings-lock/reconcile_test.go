@@ -204,3 +204,24 @@ func TestLoadLockRejectsTypos(t *testing.T) {
 		t.Fatal("a misspelled section must be rejected")
 	}
 }
+
+func TestReporterSendsResolvedOnlyOnChange(t *testing.T) {
+	var mu sync.Mutex
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var e map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&e)
+		mu.Lock()
+		got = append(got, e["status"])
+		mu.Unlock()
+	}))
+	defer srv.Close()
+	r := &reporter{url: srv.URL, source: "t"}
+	for _, firing := range []bool{false, false, true, true, false, false} {
+		r.send("drift", "warning", firing, "m")
+	}
+	want := "resolved,firing,firing,resolved"
+	if strings.Join(got, ",") != want {
+		t.Fatalf("sent %v, want %s", got, want)
+	}
+}

@@ -125,18 +125,27 @@ func waitReady(ctx context.Context, c *Client) bool {
 	}
 }
 
-// reporter posts events to opsbot (docs: services/opsbot/docs/spec.md). Every
-// pass sends firing or resolved for each event id, so a cleared condition
-// resolves on the next pass.
+// reporter posts events to opsbot (docs: services/opsbot/docs/spec.md).
+// Firing is sent on every pass (opsbot suppresses repeats); resolved only on
+// the first pass of this process (clearing what a previous run left firing)
+// and when a condition clears.
 type reporter struct {
 	url    string
 	source string
+	last   map[string]bool // event id -> firing, as last sent
 }
 
 func (r *reporter) send(eventID, severity string, firing bool, msg string) {
 	if r.url == "" {
 		return
 	}
+	if was, sent := r.last[eventID]; sent && !was && !firing {
+		return
+	}
+	if r.last == nil {
+		r.last = map[string]bool{}
+	}
+	r.last[eventID] = firing
 	status := "resolved"
 	if firing {
 		status = "firing"
