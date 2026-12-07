@@ -1,0 +1,42 @@
+services:
+  opsbot:
+    image: 192.168.0.110:5000/opsbot:latest
+    container_name: opsbot
+    restart: unless-stopped
+    ports:
+      - "8089:8088"
+    volumes:
+      - ./data:/data
+      # Collector inputs, all read-only.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log/journal:/host/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+      - /mnt/hd1:/host/hd1:ro
+      # Acknowledged problems, re-read on every report. Must exist as a file
+      # (Docker would create a directory in its place).
+      - ./known.yaml:/etc/opsbot/known.yaml:ro
+    # SMART: pass the two drives by stable id (sdX letters swap between
+    # boots; fill in `ls -l /dev/disk/by-id` on the host).
+    # SYS_RAWIO is needed for ATA pass-through; no privileged mode.
+    devices:
+      - /dev/disk/by-id/<hdd-id>:/dev/disk-hdd
+      - /dev/disk/by-id/<ssd-id>:/dev/disk-ssd
+    cap_add:
+      - SYS_RAWIO
+    # Host gids: systemd-journal (journal files), disk (block devices),
+    # docker (socket). Check with `getent group` after an OS reinstall.
+    group_add:
+      - "999"
+      - "6"
+      - "991"
+    environment:
+      SMART_DEVICES: /dev/disk-hdd,/dev/disk-ssd
+      DISK_PATHS: /=/data,/mnt/hd1=/host/hd1
+    env_file:
+      - opsbot.env
+    networks:
+      - opsbot-net
+
+networks:
+  opsbot-net:
+    driver: bridge

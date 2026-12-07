@@ -20,3 +20,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r typecheck
       - run: pnpm -r test
+
+  opsbot:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/opsbot
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/opsbot/go.mod
+          cache-dependency-path: services/opsbot/go.sum
+      - run: go vet ./...
+      - run: go test ./...
