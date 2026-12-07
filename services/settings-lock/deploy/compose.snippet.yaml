@@ -1,0 +1,17 @@
+# Add under `services:` in the media server's stack (shown for Emby; for
+# Jellyfin use service:jellyfin and container_name jellyfin-settings-lock).
+# SETTINGS_LOCK_TOKEN goes in the stack's .env: an API key created for
+# settings-lock in the server's dashboard.
+  settings-lock:
+    image: 192.168.0.110:5000/settings-lock:<sha>
+    container_name: emby-settings-lock
+    # Join the server's network namespace: reaches it on localhost even on
+    # macvlan. Recreating the server recreates this container too.
+    network_mode: service:emby
+    depends_on:
+      - emby
+    restart: unless-stopped
+    environment:
+      MEDIA_TOKEN: ${SETTINGS_LOCK_TOKEN}
+    volumes:
+      - ./settings-lock.yaml:/etc/settings-lock/lock.yaml:ro

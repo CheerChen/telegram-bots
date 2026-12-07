@@ -43,6 +43,9 @@ Long-running WeChat bridge service: multimodal LLM chat over ilink, plus relayin
 `services/opsbot/`
 The Pi's ops service (Go) behind `@cc_pi_ops_bot`: stores events posted by other services and pushes `critical` ones to bark in real time, collects hourly container and host snapshots, and sends a daily Telegram report on which services are down, erroring or idle. Deployed like clawbot (`make release-sha`, then the sha tag in the Pi stack). See [services/opsbot/README.md](services/opsbot/README.md).
 
+`services/settings-lock/`
+Sidecar (Go) in the Pi's Emby and Jellyfin stacks that pins their custom settings: compares a lock file of non-default fields with the live ones every hour, writes them back in enforce mode, and reports to opsbot. Deployed like opsbot. See [services/settings-lock/README.md](services/settings-lock/README.md).
+
 ## Archives
 
 No longer deployed; kept for reference. Not part of the pnpm workspace.
