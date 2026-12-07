@@ -1,0 +1,10 @@
+.git
+.gitignore
+data
+*.db
+*.db-wal
+*.db-shm
+deploy
+docs
+README.md
+.DS_Store

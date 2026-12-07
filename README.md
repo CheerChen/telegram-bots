@@ -40,6 +40,9 @@ Scheduled Worker (daily, D1-backed) that manages domain-based Gmail labels: prom
 `services/clawbot/`
 Long-running WeChat bridge service: multimodal LLM chat over ilink, plus relaying LINE sticker links to `bots/linesticker`. No access to work tools. Runs on the home Pi via Docker; deployed manually (`make release-sha` in the service dir, set `TAG=<sha>` in the Pi stack's `.env`, then `docker compose pull clawbot && docker compose up -d clawbot`).
 
+`services/opsbot/`
+The Pi's ops service (Go) behind `@cc_pi_ops_bot`: stores events posted by other services and pushes `critical` ones to bark in real time, collects hourly container and host snapshots, and sends a daily Telegram report on which services are down, erroring or idle. Deployed like clawbot (`make release-sha`, then the sha tag in the Pi stack). See [services/opsbot/README.md](services/opsbot/README.md).
+
 ## Archives
 
 No longer deployed; kept for reference. Not part of the pnpm workspace.

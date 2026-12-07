@@ -1,0 +1,9 @@
+# Acknowledged problems the daily report leaves out (see README "Known problems").
+# key:   smart:<serial>:<attribute> for SMART, service:<name>:<verdict> for services
+#        (verdict: down | erroring | idle | unknown)
+# max:   highest value still "known"; a higher value is reported again (SMART keys only)
+# until: YYYY-MM-DD, required, at most 90 days ahead; after it the problem is reported again
+- key: smart:<serial>:Current_Pending_Sector
+  max: 1
+  note: example: one pending sector on a data disk; reported again if it grows
+  until: 2027-03-01

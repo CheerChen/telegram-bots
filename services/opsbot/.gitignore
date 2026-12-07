@@ -1,0 +1,16 @@
+# data
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# build
+/opsbot
+/bin/
+
+# env
+*.env
+!opsbot.env
+
+# os
+.DS_Store
