@@ -56,9 +56,12 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/events", ingest.New(st, notifier, logger))
-	web.New(st, logger).Register(mux)
-
 	col := newCollector(st, logger)
+	var interval time.Duration
+	if col != nil {
+		interval = col.Interval
+	}
+	web.New(st, logger, interval).Register(mux)
 	if col != nil {
 		col.Register(mux)
 		go col.Loop(context.Background())

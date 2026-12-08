@@ -64,7 +64,7 @@ clears. Without this, the center cannot send recovery notifications.
 Human-readable summary. Shown in bark title/body and Slack attachment text.
 
 ### `context` (optional)
-Free-form JSON object. Stored and displayed in the web UI event detail.
+Free-form JSON object. Stored and returned by `GET /api/v1/history`.
 Use for debugging: task names, URLs, error codes, stack traces, etc.
 
 ### `timestamp` (required)
@@ -104,6 +104,6 @@ then the state is cleared. The next firing starts backoff from scratch.
 
 ## Browsing
 
-- `GET /` — web status page (firing list + event history with filters)
+- `GET /healthz` — `{status, last_collect, last_report, firing}`; 503 with `status: stale` when no collection window finished in two `COLLECT_INTERVAL`s
 - `GET /api/v1/firing` — JSON list of currently firing alerts
 - `GET /api/v1/history?source=&severity=&fingerprint=&limit=&offset=` — JSON paginated event history

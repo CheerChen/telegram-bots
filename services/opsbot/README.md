@@ -22,12 +22,12 @@ reads every container's logs to judge whether it is actually working.
 ┌─────────────┐  hourly: docker logs,  │ (Go + SQLite) │  daily     ┌───────────┐
 │  Collector  │  journal, SMART, df ─► │   snapshots   │ ─────────► │ Telegram  │
 │ (in-process)│                        └───────────────┘   report   └───────────┘
-└─────────────┘                               │ GET /
-                                              ▼
-                                         ┌──────────┐
-                                         │  Web UI  │
-                                         └──────────┘
+└─────────────┘
 ```
+
+There is no web page: the daily report is the human view. `GET /healthz`
+is the homepage status probe (see Deploy), and the JSON endpoints below are for
+curl or an agent digging for evidence.
 
 ## Deploy
 
@@ -52,6 +52,9 @@ curl -X POST http://192.168.0.110:8089/api/v1/events -H 'Content-Type: applicati
 }'
 curl -X POST 'http://192.168.0.110:8089/api/v1/report?send=0'
 ```
+
+The homepage tile's status dot probes `/healthz`:
+`siteMonitor: http://192.168.0.110:8089/healthz`.
 
 ## Event Schema
 
@@ -172,4 +175,3 @@ labels:
 
 - [ ] Alert SDK for Go services (active reporting path)
 - [ ] CF Worker heartbeat (pi offline detection)
-- [ ] Web UI authentication
