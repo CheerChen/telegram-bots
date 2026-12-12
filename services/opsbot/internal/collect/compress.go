@@ -42,6 +42,11 @@ var (
 	maskNum   = regexp.MustCompile(`\d+(\.\d+)?`)
 	leadTime  = regexp.MustCompile(`^time=\S+\s+`)
 	levelWord = regexp.MustCompile(`(?i)\b(?:level=|"level":")?(error|err|fatal|panic|crit|critical|warn|warning)\b`)
+	// An explicit level: a level=/"level": field, or a level token at the
+	// start of the line after up to four timestamp-like or separator tokens
+	// (syncthing "2026-12-12 09:51:19 WRN ...", "[INFO] ...", "ERROR: ...").
+	levelField = regexp.MustCompile(`(?i)(?:\blevel=|"level":\s*")"?([a-z]+)`)
+	levelLead  = regexp.MustCompile(`(?i)^\s*(?:(?:\[?[0-9][^\s\]]*\]?|[-|])\s+){0,4}[\[<(]?(trace|trc|debug|dbg|info|inf|notice|warn|wrn|warning|error|err|eror|fatal|ftl|panic|crit|critical)[\]>)]?(?:[\s:|]|$)`)
 )
 
 // Compressor folds log lines into templates. The zero value is not usable;
@@ -143,16 +148,31 @@ func templateKey(line string) string {
 	return truncate(body, maxKeyLen)
 }
 
+// detectLevel trusts a level the line states explicitly, so an info line
+// carrying an error="..." field is not an error. Only lines without one fall
+// back to the first error/warn keyword anywhere in the line.
 func detectLevel(line string) string {
-	m := levelWord.FindStringSubmatch(truncate(line, 200))
-	if m == nil {
-		return ""
+	head := truncate(line, 200)
+	if m := levelLead.FindStringSubmatch(head); m != nil {
+		return levelName(m[1])
 	}
-	switch strings.ToLower(m[1]) {
-	case "warn", "warning":
+	if m := levelField.FindStringSubmatch(head); m != nil {
+		return levelName(m[1])
+	}
+	if m := levelWord.FindStringSubmatch(head); m != nil {
+		return levelName(m[1])
+	}
+	return ""
+}
+
+func levelName(s string) string {
+	switch strings.ToLower(s) {
+	case "warn", "wrn", "warning":
 		return "warn"
-	default:
+	case "error", "err", "eror", "fatal", "ftl", "panic", "crit", "critical":
 		return "error"
+	default:
+		return ""
 	}
 }
 

@@ -107,7 +107,10 @@ day once its 500M cap is full.
 
 A log digest folds lines into templates (numbers, hashes, timestamps and URLs
 masked; JSON lines reduced to level + message + error): count, first and last
-time, one raw sample. Error and warning templates come first.
+time, one raw sample. Error and warning templates come first. A line's level
+is the one it states (`level=`, `"level":`, or a leading `INF` / `WRN` / `ERR` /
+`[INFO]` token after any timestamp), so an info line with an `error=` field
+is not an error; only lines without a stated level are matched by keyword.
 
 ```bash
 curl -X POST http://192.168.0.110:8089/api/v1/collect            # collect now
