@@ -62,6 +62,14 @@ func TestDetectLevel(t *testing.T) {
 		`[pipeline] fetch: {'downloaded': 0, 'errors': 0}`: "",
 		`EXT4-fs error (device sdb1): htree_dirblock`:      "error",
 		`all good`: "",
+		// An explicit level wins over an error= field later in the line.
+		`2026-12-12 09:51:19 WRN Failed to exchange Hello messages (device=X error="connection reset by peer")`: "warn",
+		`2026-12-12 09:42:33 INF Connection closed (device=X error="read timeout")`:                             "",
+		`2026-12-12 09:42:33 ERR Folder "x" isn't making sync progress`:                                         "error",
+		`time=2026-12-12T09:50:38Z level=INFO msg="retry" error="timeout"`:                                      "",
+		`{"level":"info","msg":"x","error":"boom"}`:                                                             "",
+		`[12:00:01] [WRN] [12] Rating not found`:                                                                "warn",
+		`ERROR: relation "x" does not exist`:                                                                    "error",
 	}
 	for in, want := range cases {
 		if got := detectLevel(in); got != want {
