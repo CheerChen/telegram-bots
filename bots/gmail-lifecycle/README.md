@@ -83,8 +83,8 @@ pnpm secrets:push
 pnpm deploy
 ```
 
-Or just push to master — the `deploy-workers.yml` workflow deploys all
-`bots/*` automatically.
+Or just push to master — the `deploy-workers.yml` workflow deploys the bots
+the push changed (rules in `.github/scripts/deploy-targets.sh`).
 
 ## First run: migrate existing labels
 
