@@ -32,6 +32,8 @@ MIN_MEETING_TITLE_LENGTH = "5"
 #   JIRA_API_TOKEN
 #   SLACK_BOT_TOKEN
 #   SLACK_DM_CHANNEL_ID   U... user id (IM auto-opened) or D.../C... channel id
+#   TELEGRAM_BOT_TOKEN    failure alerts; reuses opsbot's bot (Pi opsbot.env)
+#   TELEGRAM_CHAT_ID      opsbot's chat
 #   ADMIN_SECRET          gates /run, /preview and /auth/start
 #
 # KV layout (CHECKIN_STATE):
