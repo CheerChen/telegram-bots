@@ -3,7 +3,10 @@
 //
 // Schedule: single cron at 09:55 JST weekdays (00:55 UTC Mon-Fri). A failed
 // send is only logged, then retried once in the same invocation after
-// RETRY_DELAY_MS (~10:00); only the retry's failure alerts via Slack DM.
+// RETRY_DELAY_MS (~10:00); only the retry's failure alerts, via Telegram
+// (opsbot's bot + chat), not Slack: a dead Slack token is the usual cause, and
+// it would silence a Slack alert too. The invocation then throws so it shows
+// as an error in Cloudflare analytics instead of "success".
 // One cron, not two: the account is at the Workers Free limit of 5 triggers.
 // Manual POST /run sends immediately and also writes the KV key, so cron skips.
 //
@@ -23,6 +26,8 @@ interface Env {
   JIRA_API_TOKEN: string;
   SLACK_BOT_TOKEN: string;
   SLACK_DM_CHANNEL_ID: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
   ADMIN_SECRET?: string;
   PUBLIC_URL: string;
   MEETING_TITLE_BLACKLIST?: string;
@@ -128,6 +133,25 @@ async function postSlack(env: Env, text: string, blocks?: unknown[]): Promise<st
   const data = await slackApi(env, "chat.postMessage", payload);
   console.log(`[slack] sent: channel=${data.channel} ts=${data.ts}`);
   return data.ts as string | undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Telegram: failure alerts only, independent of Slack. Never put ADMIN_SECRET
+// (e.g. the /auth/start link) in here: the chat is opsbot's, not a private DM.
+// ---------------------------------------------------------------------------
+async function alertTelegram(env: Env, text: string): Promise<void> {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    throw new Error("telegram not configured (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)");
+  }
+  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(30000),
+  });
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  if (!res.ok || !data.ok) throw new Error(`telegram HTTP ${res.status}: ${data.description ?? ""}`);
+  console.log("[alert] telegram sent");
 }
 
 // ---------------------------------------------------------------------------
@@ -611,9 +635,11 @@ export default {
       // Fail loud: the retry was the last chance today.
       const msg = errMsg(exc);
       console.log(`[cron] retry failed: ${msg}`);
-      await postSlack(env, `:rotating_light: daily-checkin retry failed: ${msg}`).catch((e) =>
+      const { todayStr } = jstWindow(new Date());
+      await alertTelegram(env, `🚨 daily-checkin ${todayStr}: not sent (retry failed)\n${msg}`).catch((e) =>
         console.log(`[cron] failure alert also failed: ${e}`),
       );
+      throw exc;
     }
   },
 };
